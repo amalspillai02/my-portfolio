@@ -1,0 +1,205 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { GraduationCap, Radar, Search, RotateCcw, BookOpen } from "lucide-react";
+import { EXPERIENCES, EDUCATION, OPS_LOOP } from "@/data/portfolio";
+
+const OPS_ICONS = [Radar, Search, RotateCcw, BookOpen];
+
+export function ExperienceSection() {
+  const [activeStep, setActiveStep] = useState(0);
+  const [autoCycle, setAutoCycle] = useState(true);
+
+  useEffect(() => {
+    if (!autoCycle) return;
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % OPS_LOOP.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [autoCycle]);
+
+  return (
+    <section
+      id="experience"
+      className="border-b border-white/10 bg-[#050507] py-20 md:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="font-mono text-xs text-zinc-400">
+              <span className="text-zinc-600">02 //</span>{" "}
+              <span className="text-emerald-400/75">$</span> kubectl get
+              experience
+            </span>
+            <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Experience that keeps things moving.
+            </h2>
+          </div>
+          <p className="font-mono text-xs text-zinc-500">
+            LEARN BY BUILDING · GROW BY OPERATING
+          </p>
+        </div>
+
+        {/* Timeline */}
+        <div className="mt-12 space-y-6">
+          {EXPERIENCES.map((exp) => (
+            <article
+              key={exp.role}
+              className="group relative rounded-lg border border-white/10 bg-[#0b0b0f] p-6 transition-all hover:border-white/25 sm:p-8"
+            >
+              <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-start">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono text-xs text-zinc-400">
+                      {exp.period}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                        exp.isCurrent
+                          ? "border border-emerald-400/35 bg-emerald-400/15 text-emerald-300"
+                          : "border border-white/10 bg-[#070709] text-zinc-400"
+                      }`}
+                    >
+                      {exp.isCurrent && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
+                      )}
+                      {exp.badge}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-mono text-xl font-semibold text-white">
+                    {exp.role}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-zinc-300">
+                    {exp.company}{" "}
+                    <span className="text-zinc-500">· {exp.location}</span>
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 sm:max-w-xs sm:justify-end">
+                  {exp.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded border border-white/10 bg-[#070709] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <p className="mt-5 font-mono text-xs leading-relaxed text-zinc-300 sm:text-sm">
+                {exp.summary}
+              </p>
+
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {exp.highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 font-mono text-xs leading-relaxed text-zinc-400"
+                  >
+                    <span className="mt-0.5 text-emerald-400/65">&gt;</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        {/* Foundations / Education */}
+        <div className="mt-6 grid gap-4">
+          {EDUCATION.map((edu) => (
+            <div
+              key={edu.title}
+              className="flex items-start gap-4 rounded-lg border border-white/10 bg-[#0b0b0f] p-5"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-white/12 bg-[#070709] text-zinc-200">
+                <GraduationCap className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-mono text-[11px] text-zinc-500">
+                  {edu.period}
+                </p>
+                <h4 className="mt-1 font-mono text-sm font-semibold text-white">
+                  {edu.title}
+                </h4>
+                <p className="mt-0.5 font-mono text-xs text-zinc-400">
+                  {edu.institution}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Interactive Animated Operations Loop */}
+        <div className="mt-10 rounded-lg border border-white/12 bg-[#0b0b0f] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-2 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
+            <div>
+              <span className="font-mono text-xs text-zinc-400">
+                <span className="text-emerald-400/75">$</span> watch -n 3
+                ./ops-loop.sh
+              </span>
+              <h3 className="mt-1 font-mono text-lg font-semibold text-white">
+                Incident &amp; Operations Loop
+              </h3>
+            </div>
+            <span className="font-mono text-[11px] text-zinc-500">
+              {autoCycle ? "AUTO-CYCLING · CLICK TO LOCK" : "STAGE LOCKED"}
+            </span>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {OPS_LOOP.map((step, idx) => {
+              const Icon = OPS_ICONS[idx];
+              const isActive = idx === activeStep;
+              return (
+                <button
+                  key={step.number}
+                  type="button"
+                  onClick={() => {
+                    setActiveStep(idx);
+                    setAutoCycle(false);
+                  }}
+                  className={`relative flex flex-col overflow-hidden rounded border p-4 text-left transition-all duration-300 ${
+                    isActive
+                      ? "border-emerald-400/50 bg-emerald-400/10"
+                      : "border-white/10 bg-[#070709] hover:border-emerald-400/30"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-emerald-400/85">
+                      {step.number}
+                    </span>
+                    <Icon
+                      className={`h-4 w-4 ${
+                        isActive ? "text-emerald-300" : "text-zinc-500"
+                      }`}
+                    />
+                  </div>
+                  <h4 className="mt-3 font-mono text-sm font-semibold text-white">
+                    {step.title}
+                  </h4>
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-zinc-400">
+                    {step.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex flex-col justify-between gap-3 rounded border border-white/10 bg-[#060608] px-4 py-3 sm:flex-row sm:items-center">
+            <p className="font-mono text-xs text-zinc-300">
+              <span className="mr-2 font-semibold text-white">
+                [{OPS_LOOP[activeStep].title.toUpperCase()}]
+              </span>
+              {OPS_LOOP[activeStep].detail}
+            </p>
+            <span className="shrink-0 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-emerald-300/80">
+              {OPS_LOOP[activeStep].signal}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
