@@ -21,21 +21,21 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="border-b border-white/10 bg-[#050507] py-20 md:py-24"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="font-mono text-xs text-zinc-400">
-              <span className="text-zinc-600">02 //</span>{" "}
-              <span className="text-emerald-400/75">$</span> kubectl get
+            <span className="font-mono text-xs text-[var(--text-muted)]">
+              <span className="text-[var(--text-faint)]">02 //</span>{" "}
+              <span className="text-[var(--accent)]">$</span> kubectl get
               experience
             </span>
-            <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Experience that keeps things moving.
             </h2>
           </div>
-          <p className="font-mono text-xs text-zinc-500">
+          <p className="font-mono text-xs text-[var(--text-faint)]">
             LEARN BY BUILDING · GROW BY OPERATING
           </p>
         </div>
@@ -45,33 +45,35 @@ export function ExperienceSection() {
           {EXPERIENCES.map((exp) => (
             <article
               key={exp.role}
-              className="group relative rounded-lg border border-white/10 bg-[#0b0b0f] p-6 transition-all hover:border-white/25 sm:p-8"
+              className="group relative rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all hover:border-[var(--border-strong)] sm:p-8"
             >
-              <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-start">
+              <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-start">
                 <div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs text-zinc-400">
+                    <span className="font-mono text-xs text-[var(--text-muted)]">
                       {exp.period}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1.5 rounded px-2.5 py-0.5 font-mono text-[10px] font-medium ${
                         exp.isCurrent
-                          ? "border border-emerald-400/35 bg-emerald-400/15 text-emerald-300"
-                          : "border border-white/10 bg-[#070709] text-zinc-400"
+                          ? "border border-emerald-500/35 bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-muted)]"
                       }`}
                     >
                       {exp.isCurrent && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                       )}
                       {exp.badge}
                     </span>
                   </div>
-                  <h3 className="mt-3 font-mono text-xl font-semibold text-white">
+                  <h3 className="mt-3 font-mono text-xl font-semibold text-[var(--text-primary)]">
                     {exp.role}
                   </h3>
-                  <p className="mt-1 font-mono text-xs text-zinc-300">
+                  <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
                     {exp.company}{" "}
-                    <span className="text-zinc-500">· {exp.location}</span>
+                    <span className="text-[var(--text-faint)]">
+                      · {exp.location}
+                    </span>
                   </p>
                 </div>
 
@@ -79,7 +81,7 @@ export function ExperienceSection() {
                   {exp.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded border border-white/10 bg-[#070709] px-2.5 py-1 font-mono text-[11px] text-zinc-300"
+                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
                     >
                       {tag}
                     </span>
@@ -87,7 +89,7 @@ export function ExperienceSection() {
                 </div>
               </div>
 
-              <p className="mt-5 font-mono text-xs leading-relaxed text-zinc-300 sm:text-sm">
+              <p className="mt-5 font-mono text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {exp.summary}
               </p>
 
@@ -95,9 +97,9 @@ export function ExperienceSection() {
                 {exp.highlights.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 font-mono text-xs leading-relaxed text-zinc-400"
+                    className="flex items-start gap-2.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
                   >
-                    <span className="mt-0.5 text-emerald-400/65">&gt;</span>
+                    <span className="mt-0.5 text-[var(--accent)]">&gt;</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -111,19 +113,19 @@ export function ExperienceSection() {
           {EDUCATION.map((edu) => (
             <div
               key={edu.title}
-              className="flex items-start gap-4 rounded-lg border border-white/10 bg-[#0b0b0f] p-5"
+              className="flex items-start gap-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-white/12 bg-[#070709] text-zinc-200">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)]">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-mono text-[11px] text-zinc-500">
+                <p className="font-mono text-[11px] text-[var(--text-faint)]">
                   {edu.period}
                 </p>
-                <h4 className="mt-1 font-mono text-sm font-semibold text-white">
+                <h4 className="mt-1 font-mono text-sm font-semibold text-[var(--text-primary)]">
                   {edu.title}
                 </h4>
-                <p className="mt-0.5 font-mono text-xs text-zinc-400">
+                <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)]">
                   {edu.institution}
                 </p>
               </div>
@@ -132,18 +134,18 @@ export function ExperienceSection() {
         </div>
 
         {/* Interactive Animated Operations Loop */}
-        <div className="mt-10 rounded-lg border border-white/12 bg-[#0b0b0f] p-6 sm:p-8">
-          <div className="flex flex-col justify-between gap-2 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
+        <div className="mt-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-2 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-center">
             <div>
-              <span className="font-mono text-xs text-zinc-400">
-                <span className="text-emerald-400/75">$</span> watch -n 3
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                <span className="text-[var(--accent)]">$</span> watch -n 3
                 ./ops-loop.sh
               </span>
-              <h3 className="mt-1 font-mono text-lg font-semibold text-white">
+              <h3 className="mt-1 font-mono text-lg font-semibold text-[var(--text-primary)]">
                 Incident &amp; Operations Loop
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-zinc-500">
+            <span className="font-mono text-[11px] text-[var(--text-faint)]">
               {autoCycle ? "AUTO-CYCLING · CLICK TO LOCK" : "STAGE LOCKED"}
             </span>
           </div>
@@ -162,24 +164,26 @@ export function ExperienceSection() {
                   }}
                   className={`relative flex flex-col overflow-hidden rounded border p-4 text-left transition-all duration-300 ${
                     isActive
-                      ? "border-emerald-400/50 bg-emerald-400/10"
-                      : "border-white/10 bg-[#070709] hover:border-emerald-400/30"
+                      ? "border-emerald-500/50 bg-[var(--accent-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-emerald-500/30"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-emerald-400/85">
+                    <span className="font-mono text-xs text-[var(--accent)]">
                       {step.number}
                     </span>
                     <Icon
                       className={`h-4 w-4 ${
-                        isActive ? "text-emerald-300" : "text-zinc-500"
+                        isActive
+                          ? "text-[var(--accent)]"
+                          : "text-[var(--text-faint)]"
                       }`}
                     />
                   </div>
-                  <h4 className="mt-3 font-mono text-sm font-semibold text-white">
+                  <h4 className="mt-3 font-mono text-sm font-semibold text-[var(--text-primary)]">
                     {step.title}
                   </h4>
-                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-zinc-400">
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
                     {step.description}
                   </p>
                 </button>
@@ -187,14 +191,14 @@ export function ExperienceSection() {
             })}
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-3 rounded border border-white/10 bg-[#060608] px-4 py-3 sm:flex-row sm:items-center">
-            <p className="font-mono text-xs text-zinc-300">
-              <span className="mr-2 font-semibold text-white">
+          <div className="mt-4 flex flex-col justify-between gap-3 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-3 sm:flex-row sm:items-center">
+            <p className="font-mono text-xs text-[var(--text-secondary)]">
+              <span className="mr-2 font-semibold text-[var(--text-primary)]">
                 [{OPS_LOOP[activeStep].title.toUpperCase()}]
               </span>
               {OPS_LOOP[activeStep].detail}
             </p>
-            <span className="shrink-0 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-emerald-300/80">
+            <span className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 font-mono text-[11px] text-[var(--accent-text)]">
               {OPS_LOOP[activeStep].signal}
             </span>
           </div>

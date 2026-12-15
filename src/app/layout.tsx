@@ -44,7 +44,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#050507] font-mono text-zinc-100 antialiased"
+        className="min-h-screen bg-[var(--bg-canvas)] font-mono text-[var(--text-primary)] antialiased"
       >
         {children}
       </body>

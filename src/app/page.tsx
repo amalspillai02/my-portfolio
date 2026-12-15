@@ -11,7 +11,7 @@ import { TmuxStatusBar } from "@/components/TmuxStatusBar";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#050507] pb-8 font-mono text-zinc-100">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-8 font-mono text-[var(--text-primary)]">
       <Navbar />
       <PipelineRail />
       <main>

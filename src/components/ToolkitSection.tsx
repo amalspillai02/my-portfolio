@@ -23,16 +23,16 @@ export function ToolkitSection() {
   return (
     <section
       id="toolkit"
-      className="border-b border-white/10 bg-[#050507] py-20 md:py-24"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-20 md:py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <span className="font-mono text-xs text-zinc-400">
-              <span className="text-zinc-600">04 //</span>{" "}
-              <span className="text-emerald-400/75">$</span> which devops-tools
+            <span className="font-mono text-xs text-[var(--text-muted)]">
+              <span className="text-[var(--text-faint)]">04 //</span>{" "}
+              <span className="text-[var(--accent)]">$</span> which devops-tools
             </span>
-            <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Tools for the work behind the work.
             </h2>
           </div>
@@ -43,8 +43,8 @@ export function ToolkitSection() {
               onClick={() => setSelected("all")}
               className={`rounded px-3 py-1.5 font-mono text-xs transition-colors ${
                 selected === "all"
-                  ? "border border-emerald-400/45 bg-emerald-400/15 font-semibold text-emerald-300"
-                  : "border border-white/12 bg-[#0b0b0f] text-zinc-400 hover:border-emerald-400/30 hover:text-zinc-100"
+                  ? "border border-emerald-500/45 bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:border-emerald-500/35 hover:text-[var(--text-primary)]"
               }`}
             >
               --all
@@ -56,8 +56,8 @@ export function ToolkitSection() {
                 onClick={() => setSelected(group.id)}
                 className={`rounded px-3 py-1.5 font-mono text-xs transition-colors ${
                   selected === group.id
-                    ? "border border-emerald-400/45 bg-emerald-400/15 font-semibold text-emerald-300"
-                    : "border border-white/12 bg-[#0b0b0f] text-zinc-400 hover:border-emerald-400/30 hover:text-zinc-100"
+                    ? "border border-emerald-500/45 bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:border-emerald-500/35 hover:text-[var(--text-primary)]"
                 }`}
               >
                 {group.title}
@@ -72,18 +72,18 @@ export function ToolkitSection() {
             return (
               <div
                 key={group.id}
-                className="rounded-lg border border-white/10 bg-[#0b0b0f] p-6 transition-colors hover:border-white/25"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors hover:border-[var(--border-strong)]"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="font-mono text-[11px] text-zinc-300">
+                    <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                       {group.number} — {group.title.toUpperCase()}
                     </span>
-                    <p className="mt-1.5 font-mono text-xs text-zinc-400">
+                    <p className="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
                       {group.summary}
                     </p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-emerald-500/20 bg-[#070709] text-emerald-400/80">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-emerald-500/25 bg-[var(--bg-inset)] text-[var(--accent)]">
                     <Icon className="h-4 w-4" />
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export function ToolkitSection() {
                   {group.tools.map((tool) => (
                     <span
                       key={tool}
-                      className="rounded border border-white/10 bg-[#070709] px-3 py-1.5 font-mono text-xs text-zinc-300 transition-all hover:border-white/35 hover:bg-white/10 hover:text-white"
+                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] transition-all hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                     >
                       {tool}
                     </span>

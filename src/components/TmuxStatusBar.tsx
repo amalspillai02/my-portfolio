@@ -24,7 +24,7 @@ export function TmuxStatusBar() {
         document.documentElement.scrollHeight - 8;
 
       if (atBottom) {
-        setActiveId(TABS[TABS.length - 1].id);
+        setActiveId(TABS.at(-1)?.id ?? "contact");
         return;
       }
 
@@ -60,10 +60,9 @@ export function TmuxStatusBar() {
   }, []);
 
   return (
-    <div
-      role="navigation"
+    <nav
       aria-label="Terminal window tabs"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-[#09090c]/95 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-tmux)] backdrop-blur-md"
     >
       <div className="mx-auto flex h-8 max-w-6xl items-center justify-between px-4 font-mono text-[11px]">
         <div className="flex items-center gap-3 overflow-x-auto">
@@ -81,8 +80,8 @@ export function TmuxStatusBar() {
                   onClick={() => setActiveId(tab.id)}
                   className={`shrink-0 rounded-sm px-2 py-0.5 transition-colors ${
                     isActive
-                      ? "bg-white/10 text-emerald-300"
-                      : "text-zinc-500 hover:text-zinc-200"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                      : "text-[var(--text-faint)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {tab.label}
@@ -93,15 +92,15 @@ export function TmuxStatusBar() {
           </div>
         </div>
 
-        <div className="hidden items-center gap-3 text-[10px] text-zinc-500 sm:flex">
+        <div className="hidden items-center gap-3 text-[10px] text-[var(--text-faint)] sm:flex">
           <span>zsh</span>
-          <span className="text-zinc-700">|</span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-400/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
-            tty01
+          <span className="opacity-40">|</span>
+          <span className="inline-flex items-center gap-1.5 text-[var(--accent-text)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            <span>tty01</span>
           </span>
         </div>
       </div>
-    </div>
+    </nav>
   );
 }

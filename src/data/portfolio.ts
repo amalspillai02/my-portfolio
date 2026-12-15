@@ -53,6 +53,10 @@ export const SITE_META = {
   handle: "amal@cloud",
   role: "Cloud / DevOps Engineer",
   location: "Kerala, India",
+  email: "amalspillai2002@gmail.com",
+  phone: "+91 85904 26995",
+  phoneHref: "tel:+918590426995",
+  whatsapp: "https://wa.me/918590426995",
   linkedin: "https://www.linkedin.com/in/amal-s-pillai-36344a230/",
   github: "https://github.com/amalspillai02",
 };

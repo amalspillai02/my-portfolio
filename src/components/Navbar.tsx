@@ -1,7 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Menu, X, ArrowUpRight, Command } from "lucide-react";
+import { useState, useEffect, useSyncExternalStore } from "react";
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+  Command,
+  CloudSun,
+  CloudMoon,
+} from "lucide-react";
 import { SITE_META } from "@/data/portfolio";
 
 const NAV_ITEMS = [
@@ -11,9 +18,47 @@ const NAV_ITEMS = [
   { label: "./toolkit", href: "#toolkit" },
 ];
 
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("portfolio-theme-change", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("portfolio-theme-change", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("light");
+}
+
+function getThemeServerSnapshot() {
+  return false;
+}
+
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const isLight = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot,
+  );
+
+  useEffect(() => {
+    const saved = localStorage.getItem("portfolio-theme");
+    const light = saved === "light";
+    if (document.documentElement.classList.contains("light") !== light) {
+      document.documentElement.classList.toggle("light", light);
+      window.dispatchEvent(new Event("portfolio-theme-change"));
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isLight;
+    document.documentElement.classList.toggle("light", next);
+    localStorage.setItem("portfolio-theme", next ? "light" : "dark");
+    window.dispatchEvent(new Event("portfolio-theme-change"));
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -38,20 +83,20 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#070709]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
           <a href="#home" className="group flex items-center gap-3 text-sm">
             <span className="hidden items-center gap-1.5 sm:flex">
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-800" />
-              <span className="h-2.5 w-2.5 rounded-full bg-zinc-800" />
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/40" />
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/25" />
+              <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/15" />
             </span>
-            <span className="inline-flex h-7 items-center gap-0.5 rounded border border-emerald-500/25 bg-[#0d0d10] px-2 font-mono text-xs text-zinc-100 transition-colors group-hover:border-emerald-400/50">
-              <span className="text-emerald-400">&gt;</span>
+            <span className="inline-flex h-7 items-center gap-0.5 rounded border border-emerald-500/30 bg-[var(--bg-card-2)] px-2 font-mono text-xs text-[var(--text-primary)] transition-colors group-hover:border-emerald-500/60">
+              <span className="text-[var(--accent)]">&gt;</span>
               <span>a.</span>
-              <span className="animate-cursor text-emerald-400/80">_</span>
+              <span className="animate-cursor text-[var(--accent)]">_</span>
             </span>
-            <span className="font-mono text-xs text-zinc-400 transition-colors group-hover:text-zinc-200">
+            <span className="font-mono text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
               {SITE_META.handle}:~ — zsh
             </span>
           </a>
@@ -61,30 +106,44 @@ export function Navbar() {
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded px-3 py-1.5 font-mono text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="rounded px-3 py-1.5 font-mono text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-card-2)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+              title={isLight ? "Dark theme" : "Light theme"}
+            >
+              {isLight ? (
+                <CloudMoon className="h-4 w-4 text-[var(--accent)]" />
+              ) : (
+                <CloudSun className="h-4 w-4 text-[var(--accent)]" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="hidden items-center gap-2 rounded border border-white/12 bg-[#0d0d10] px-2.5 py-1 font-mono text-[11px] text-zinc-400 transition-colors hover:border-white/30 hover:text-zinc-200 sm:inline-flex"
+              className="hidden items-center gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-card-2)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:inline-flex"
               aria-label="Open quick navigation"
             >
-              <Command className="h-3 w-3 text-zinc-400" />
+              <Command className="h-3 w-3" />
               <span>cmd</span>
-              <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-zinc-300">
+              <kbd className="rounded bg-[var(--bg-inset)] px-1.5 py-0.5 text-[10px]">
                 ⌘K
               </kbd>
             </button>
 
             <a
               href="#contact"
-              className="inline-flex items-center gap-1.5 rounded border border-emerald-400/45 bg-emerald-400/15 px-3 py-1.5 font-mono text-xs font-medium text-emerald-300 transition-all hover:bg-emerald-400/25"
+              className="inline-flex items-center gap-1.5 rounded border border-emerald-500/45 bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--accent-text)] transition-all hover:opacity-90"
             >
               <span>ssh connect</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -93,7 +152,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/15 text-zinc-300 md:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-[var(--border-subtle)] text-[var(--text-secondary)] md:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
             >
@@ -103,14 +162,14 @@ export function Navbar() {
         </div>
 
         {mobileOpen && (
-          <div className="border-t border-white/10 bg-[#070709] px-6 py-4 md:hidden">
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6 py-4 md:hidden">
             <nav className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded px-3 py-2.5 font-mono text-xs text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  className="rounded px-3 py-2.5 font-mono text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                 >
                   {item.label}
                 </a>
@@ -121,22 +180,27 @@ export function Navbar() {
       </header>
 
       {cmdOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 px-4 pt-24 backdrop-blur-sm"
-          onClick={() => setCmdOpen(false)}
+        <dialog
+          open
+          aria-modal="true"
+          aria-label="Quick navigation"
+          className="fixed inset-0 z-50 m-0 flex h-full w-full max-w-none items-start justify-center border-0 bg-transparent px-4 pt-24"
         >
-          <div
-            className="w-full max-w-md overflow-hidden rounded-lg border border-white/20 bg-[#0b0b0e] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#101014] px-4 py-3">
-              <span className="font-mono text-xs text-zinc-300">
-                <span className="text-emerald-400/75">$</span> ./jump --target
+          <button
+            type="button"
+            aria-label="Close quick navigation"
+            onClick={() => setCmdOpen(false)}
+            className="fixed inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+          />
+          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] px-4 py-3">
+              <span className="font-mono text-xs text-[var(--text-secondary)]">
+                <span className="text-[var(--accent)]">$</span> ./jump --target
               </span>
               <button
                 type="button"
                 onClick={() => setCmdOpen(false)}
-                className="rounded border border-white/15 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 hover:text-white"
+                className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 ESC
               </button>
@@ -154,19 +218,42 @@ export function Navbar() {
                   key={item.href}
                   type="button"
                   onClick={() => jumpTo(item.href)}
-                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left font-mono text-xs text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left font-mono text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                 >
                   <span>{item.label}</span>
                   <span className="opacity-50">↵</span>
                 </button>
               ))}
-              <div className="my-2 border-t border-white/10" />
+              <div className="my-2 border-t border-[var(--border-subtle)]" />
               <div className="grid grid-cols-2 gap-2 px-1 pb-1">
+                <a
+                  href={`mailto:${SITE_META.email}`}
+                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  <span>email</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={SITE_META.phoneHref}
+                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  <span>call</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={SITE_META.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  <span>whatsapp</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
                 <a
                   href={SITE_META.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded border border-white/12 bg-[#070709] px-3 py-2 font-mono text-xs text-zinc-300 hover:border-white/30 hover:text-white"
+                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <span>github</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -175,7 +262,7 @@ export function Navbar() {
                   href={SITE_META.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded border border-white/12 bg-[#070709] px-3 py-2 font-mono text-xs text-zinc-300 hover:border-white/30 hover:text-white"
+                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <span>linkedin</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -183,7 +270,7 @@ export function Navbar() {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
