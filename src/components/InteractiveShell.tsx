@@ -95,9 +95,9 @@ const COMMAND_HANDLERS: Record<string, () => HistoryLine[]> = {
     { text: "  which tools       — cloud & devops toolchain" },
     { text: "  cd <section>      — jump to about | experience | work | toolkit | contact" },
     { text: "  theme light|dark  — switch terminal theme" },
+    { text: "  open resume       — open résumé PDF" },
     { text: "  open github       — open GitHub profile" },
     { text: "  open linkedin     — open LinkedIn profile" },
-    { text: "  open whatsapp     — open WhatsApp chat" },
     { text: "  clear             — clear terminal output" },
   ],
   whoami: () => [
@@ -128,12 +128,11 @@ const COMMAND_HANDLERS: Record<string, () => HistoryLine[]> = {
     })),
   contact: () => [
     { text: `Email    : ${SITE_META.email} ↗`, href: `mailto:${SITE_META.email}`, tone: "accent" },
-    { text: `Phone    : ${SITE_META.phone} ↗`, href: SITE_META.phoneHref, tone: "accent" },
-    { text: "WhatsApp : wa.me/918590426995 ↗", href: SITE_META.whatsapp, tone: "accent" },
+    { text: "Résumé   : Amal-resume.pdf ↗", href: SITE_META.resumeUrl, tone: "accent" },
     { text: "LinkedIn : linkedin.com/in/amal-s-pillai-36344a230/ ↗", href: SITE_META.linkedin, tone: "accent" },
     { text: "GitHub   : github.com/amalspillai02 ↗", href: SITE_META.github, tone: "accent" },
   ],
-  "open whatsapp": () => openExternalUrl(SITE_META.whatsapp, "WhatsApp"),
+  "open resume": () => openExternalUrl(SITE_META.resumeUrl, "résumé PDF"),
   "open github": () => openExternalUrl(SITE_META.github, "GitHub profile"),
   "open linkedin": () => openExternalUrl(SITE_META.linkedin, "LinkedIn profile"),
 };
@@ -146,6 +145,7 @@ const COMMAND_ALIASES: Record<string, string> = {
   "ls projects": "projects",
   "which tools": "tools",
   skills: "tools",
+  resume: "open resume",
 };
 
 function runCommand(raw: string): HistoryLine[] {

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import {
   ArrowDown,
-  ArrowUpRight,
+  FileText,
   GitCommitHorizontal,
   Hammer,
   Container,
@@ -75,25 +75,27 @@ export function Hero() {
           </h1>
 
           <p className="mt-5 max-w-xl font-mono text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15px]">
-            I&apos;m Amal, a Cloud / DevOps Engineer focused on reliable
-            releases, practical automation, and the infrastructure that helps
-            teams ship with confidence.
+            I&apos;m Amal, a Junior Cloud Engineer focused on reliable releases,
+            practical automation, and the infrastructure that helps teams ship
+            with confidence.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href="#experience"
+              href="#work"
               className="inline-flex items-center gap-2 rounded bg-emerald-400/90 px-5 py-3 font-mono text-xs font-semibold text-zinc-950 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
             >
-              <span>./explore-work</span>
+              <span>./case-studies</span>
               <ArrowDown className="h-4 w-4" />
             </a>
             <a
-              href="#contact"
+              href={SITE_META.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-3 font-mono text-xs font-medium text-[var(--text-primary)] transition-all hover:bg-[var(--bg-elevated)]"
             >
-              <span>git push contact</span>
-              <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+              <FileText className="h-4 w-4 text-[var(--accent)]" />
+              <span>cat resume.pdf</span>
             </a>
           </div>
 

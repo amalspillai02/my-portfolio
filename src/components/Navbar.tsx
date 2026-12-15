@@ -234,19 +234,12 @@ export function Navbar() {
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
                 <a
-                  href={SITE_META.phoneHref}
-                  className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <span>call</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={SITE_META.whatsapp}
+                  href={SITE_META.resumeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
-                  <span>whatsapp</span>
+                  <span>resume.pdf</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
                 <a

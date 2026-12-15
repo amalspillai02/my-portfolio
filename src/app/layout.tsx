@@ -23,9 +23,22 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Amal S Pillai — Cloud / DevOps Engineer",
+  title: "Amal S Pillai — Junior Cloud Engineer",
   description:
-    "Cloud & DevOps Engineer focused on reliable CI/CD delivery pipelines, containerized infrastructure, and observable cloud operations.",
+    "Junior Cloud Engineer focused on reliable CI/CD pipelines, containerized infrastructure, WAF/edge security, and observable cloud operations.",
+  openGraph: {
+    title: "Amal S Pillai — Junior Cloud Engineer",
+    description:
+      "Production case studies in SonarQube rollouts, Docker/Redis networking triage, Cloudflare WAF tuning, and CI/CD automation.",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Amal S Pillai — Junior Cloud Engineer",
+    description:
+      "Production case studies in SonarQube rollouts, Docker/Redis networking triage, Cloudflare WAF tuning, and CI/CD automation.",
+  },
 };
 
 export const viewport: Viewport = {

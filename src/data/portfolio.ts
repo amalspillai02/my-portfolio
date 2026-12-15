@@ -30,6 +30,19 @@ export interface OpsStep {
   signal: string;
 }
 
+export interface CaseStudyItem {
+  index: string;
+  tag: string;
+  title: string;
+  problem: string;
+  stepsLabel: string;
+  steps: string[];
+  fix?: string;
+  results: string[];
+  whyItMatters?: string;
+  stack: string[];
+}
+
 export interface ProjectItem {
   index: string;
   category: string;
@@ -51,12 +64,10 @@ export interface ToolGroup {
 export const SITE_META = {
   name: "Amal S Pillai",
   handle: "amal@cloud",
-  role: "Cloud / DevOps Engineer",
+  role: "Junior Cloud Engineer",
   location: "Kerala, India",
   email: "amalspillai2002@gmail.com",
-  phone: "+91 85904 26995",
-  phoneHref: "tel:+918590426995",
-  whatsapp: "https://wa.me/918590426995",
+  resumeUrl: "/Amal-resume.pdf",
   linkedin: "https://www.linkedin.com/in/amal-s-pillai-36344a230/",
   github: "https://github.com/amalspillai02",
 };
@@ -143,7 +154,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
 export const EXPERIENCES: ExperienceItem[] = [
   {
     period: "JUL 2025 — PRESENT",
-    role: "Cloud / DevOps Engineer",
+    role: "Junior Cloud Engineer",
     company: "Cygnoz Pvt. Ltd.",
     location: "Kerala, India",
     badge: "Current Role",
@@ -189,29 +200,98 @@ export const OPS_LOOP: OpsStep[] = [
     number: "01",
     title: "Detect",
     description: "Notice the signal in logs, metrics, or user reports.",
-    detail: "Prometheus alerts, Better Stack checks, and structured container logs surface anomalies early.",
+    detail:
+      "Prometheus alerts, Better Stack checks, and structured container logs surface anomalies early.",
     signal: "alert: firing · p95 > threshold",
   },
   {
     number: "02",
     title: "Triage",
     description: "Understand impact and narrow down the failing layer.",
-    detail: "Correlate ingress, DNS/WAF, container health, and database metrics to isolate the blast radius.",
+    detail:
+      "Correlate ingress, DNS/WAF, container health, and database metrics to isolate the blast radius.",
     signal: "scope: ingress -> pod -> db",
   },
   {
     number: "03",
     title: "Restore",
     description: "Coordinate a safe recovery and verify service health.",
-    detail: "Roll back faulty releases, restart degraded workers, and validate readiness probes under load.",
+    detail:
+      "Roll back faulty releases, restart degraded workers, and validate readiness probes under load.",
     signal: "rollout: verified · 200 OK",
   },
   {
     number: "04",
     title: "Learn",
     description: "Record the root cause and improve the runbook.",
-    detail: "Turn every incident into a permanent guardrail—better alerts, automated checks, and clear docs.",
+    detail:
+      "Turn every incident into a permanent guardrail—better alerts, automated checks, and clear docs.",
     signal: "runbook: updated · guardrails++",
+  },
+];
+
+export const CASE_STUDIES: CaseStudyItem[] = [
+  {
+    index: "01",
+    tag: "CODE QUALITY & CI/CD",
+    title: "SonarQube rollout across five projects",
+    problem:
+      "Code quality checks were manual and inconsistent. The team had no automated testing, so standard quality gates that require coverage would have blocked every build.",
+    stepsLabel: "What I did",
+    steps: [
+      "Piloted on two projects, then planned a five-phase rollout across all projects.",
+      "Made SonarQube for IDE (Connected Mode) mandatory in VS Code so issues are caught before commit.",
+      "Integrated scans into Jenkins and GitHub Actions pipelines.",
+      'Built a custom "No code coverage" Quality Gate enforcing bugs, vulnerabilities, and code smells without penalizing missing tests.',
+      "Wrote a formal report to leadership documenting these decisions and Community Build limitations.",
+    ],
+    results: [
+      "~18 bugs & smells caught pre-prod in pilot",
+      "40% onboarded in pilot (5-phase rollout)",
+      "~2 min scan time added per build",
+    ],
+    whyItMatters:
+      "Adapted the quality gate to the team's real workflow instead of copying a default policy.",
+    stack: ["SonarQube Community Build", "Jenkins", "GitHub Actions", "VS Code"],
+  },
+  {
+    index: "02",
+    tag: "INCIDENT TRIAGE & NETWORKING",
+    title: "Intermittent Redis ETIMEDOUT on a VPS",
+    problem:
+      "Application containers intermittently failed to connect to Redis on the same host with ETIMEDOUT errors, while Redis itself remained healthy.",
+    stepsLabel: "Triage",
+    steps: [
+      "Confirmed Redis was up and reachable directly from the host.",
+      "Confirmed failures only occurred when containers connected via the server's public address.",
+      "Identified hairpin NAT on the hosting provider's network: traffic leaving a container to the host's own public IP was not routed back.",
+    ],
+    fix: "Pointed REDIS_HOST at the Docker bridge gateway (172.17.0.1) so containers reach Redis over the internal network without leaving the host.",
+    results: [
+      "Errors dropped from ~20/day to 0",
+      "~3 hours to root cause",
+      "Internal-only traffic (faster & safer)",
+    ],
+    stack: ["Docker", "Redis", "Linux Networking", "Hostinger VPS"],
+  },
+  {
+    index: "03",
+    tag: "EDGE SECURITY & ORIGIN PROTECTION",
+    title: "Cloudflare WAF under Free-plan limits",
+    problem:
+      "Client sites faced bot traffic and probing, causing CPU spikes and process floods on the origin. The Cloudflare Free plan allows only 5 custom rules.",
+    stepsLabel: "What I did",
+    steps: [
+      "Designed rules to cover the highest-risk patterns within the 5-rule limit by combining conditions (login/xmlrpc endpoints, known bad bots, country/ASN patterns).",
+      "Paired the WAF with origin-side tuning (LiteSpeed cache, Nginx reverse proxy settings) to protect the origin if a request slips through.",
+      "Reviewed security events regularly and tuned rules to avoid blocking legitimate customers.",
+    ],
+    results: [
+      "~35% drop in origin CPU spikes",
+      "~1,500+ blocked requests/day",
+      "0 false positives after tuning",
+    ],
+    stack: ["Cloudflare WAF", "Nginx", "LiteSpeed", "SSL/TLS", "DNS"],
   },
 ];
 
@@ -262,76 +342,29 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "cloud",
     number: "01",
-    title: "Cloud",
-    summary: "Multi-cloud compute, networking, identity, and managed storage.",
-    tools: [
-      "AWS",
-      "Azure",
-      "EC2",
-      "EKS",
-      "S3",
-      "VPC",
-      "IAM",
-      "RDS",
-      "CloudWatch",
-      "Azure APIM",
-      "Azure Key Vault",
-      "Azure Blob Storage",
-    ],
+    title: "Cloud & Compute",
+    summary: "Daily cloud infrastructure, Linux administration, and containers.",
+    tools: ["AWS", "Azure (APIM & Key Vault)", "Linux", "Docker", "Kubernetes"],
   },
   {
     id: "delivery",
     number: "02",
-    title: "Delivery & IaC",
-    summary: "Repeatable pipelines, infrastructure as code, and quality gates.",
-    tools: [
-      "Jenkins",
-      "GitHub Actions",
-      "GitLab",
-      "Git",
-      "Webhooks",
-      "Terraform",
-      "Ansible",
-      "SonarQube",
-    ],
+    title: "Delivery & Quality",
+    summary: "Automated CI/CD pipelines, IaC, and pre-merge quality gates.",
+    tools: ["Jenkins", "GitHub Actions", "Terraform", "Ansible", "SonarQube"],
   },
   {
     id: "platforms",
     number: "03",
-    title: "Platforms & Edge",
-    summary: "Container orchestration, Linux administration, and edge security.",
-    tools: [
-      "Linux",
-      "Docker",
-      "Kubernetes",
-      "Nginx",
-      "Bash",
-      "Cloudflare WAF",
-      "SSL/TLS & DNS",
-      "Render",
-    ],
+    title: "Edge & Networking",
+    summary: "Reverse proxies, TLS/DNS, and WAF protection under real traffic.",
+    tools: ["Nginx", "Cloudflare WAF", "SSL/TLS & DNS"],
   },
   {
     id: "observe",
     number: "04",
-    title: "Observe & Operate",
-    summary: "Metrics, dashboards, datastores, and production reliability.",
-    tools: [
-      "Prometheus",
-      "Grafana",
-      "Better Stack",
-      "MongoDB",
-      "Redis",
-      "SQL",
-      "Incident Response",
-      "Root-Cause Analysis",
-    ],
-  },
-  {
-    id: "workflows",
-    number: "05",
-    title: "Workflows & APIs",
-    summary: "Automation glue and external service integrations.",
-    tools: ["n8n", "Graph API", "WhatsApp Cloud API", "REST APIs"],
+    title: "Observe & Datastores",
+    summary: "Production metrics, incident triage, and core application stores.",
+    tools: ["Prometheus", "Grafana", "Redis", "MongoDB"],
   },
 ];

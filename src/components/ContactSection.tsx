@@ -6,24 +6,54 @@ import {
   Check,
   Copy,
   Mail,
-  Phone,
-  MessageCircle,
+  FileText,
+  Send,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { SITE_META } from "@/data/portfolio";
 
 export function ContactSection() {
-  const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(
-    null,
-  );
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "submitting" | "sent" | "error"
+  >("idle");
 
-  const copyValue = async (value: string, field: "email" | "phone") => {
+  const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 2000);
+      await navigator.clipboard.writeText(SITE_META.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       // Fallback ignored if clipboard permission denied
+    }
+  };
+
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFormStatus("submitting");
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const body = new URLSearchParams();
+    data.forEach((value, key) => {
+      if (typeof value === "string") {
+        body.append(key, value);
+      }
+    });
+
+    try {
+      const res = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+      if (res.ok) {
+        setFormStatus("sent");
+        form.reset();
+      } else {
+        setFormStatus("error");
+      }
+    } catch {
+      setFormStatus("error");
     }
   };
 
@@ -47,25 +77,26 @@ export function ContactSection() {
             </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              READY FOR CONNECTION
+              <span>READY FOR CONNECTION</span>
             </span>
           </div>
 
-          <div className="p-8 sm:p-12 md:p-14">
-            <h2 className="max-w-2xl font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl sm:leading-[1.12]">
-              Let&apos;s build a{" "}
-              <span className="text-[var(--accent)]">steadier</span> way
-              forward.
-            </h2>
+          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-12">
+            {/* Left Info & Links */}
+            <div className="lg:col-span-6">
+              <h2 className="font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl sm:leading-[1.15]">
+                Let&apos;s build a{" "}
+                <span className="text-[var(--accent)]">steadier</span> way
+                forward.
+              </h2>
 
-            <p className="mt-5 max-w-xl font-mono text-sm leading-relaxed text-[var(--text-muted)]">
-              Open to conversations about Cloud / DevOps opportunities, platform
-              engineering, and making software delivery more dependable.
-            </p>
+              <p className="mt-4 font-mono text-sm leading-relaxed text-[var(--text-muted)]">
+                Open to conversations about Junior Cloud / DevOps roles,
+                platform engineering, and making software delivery dependable.
+              </p>
 
-            {/* Direct Contact Strip */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between gap-3 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-3">
+              {/* Email-only direct strip */}
+              <div className="mt-7 flex items-center justify-between gap-3 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-3">
                 <a
                   href={`mailto:${SITE_META.email}`}
                   className="group flex min-w-0 items-center gap-3"
@@ -82,11 +113,11 @@ export function ContactSection() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => copyValue(SITE_META.email, "email")}
+                  onClick={copyEmail}
                   className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   aria-label="Copy email address"
                 >
-                  {copiedField === "email" ? (
+                  {copiedEmail ? (
                     <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
@@ -94,76 +125,136 @@ export function ContactSection() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
-                  href={SITE_META.phoneHref}
-                  className="group flex min-w-0 items-center gap-3"
+                  href={SITE_META.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded bg-emerald-400/90 px-4 py-2.5 font-mono text-xs font-semibold text-zinc-950 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
                 >
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] text-[var(--text-faint)]">
-                      PHONE
-                    </div>
-                    <div className="truncate font-mono text-xs text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                      {SITE_META.phone}
-                    </div>
-                  </div>
+                  <FileText className="h-4 w-4" />
+                  <span>Résumé PDF</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => copyValue("+918590426995", "phone")}
-                  className="shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  aria-label="Copy phone number"
+
+                <a
+                  href={SITE_META.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-inset)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
                 >
-                  {copiedField === "phone" ? (
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                </button>
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+                </a>
+
+                <a
+                  href={SITE_META.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-inset)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+                </a>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3.5">
-              <a
-                href={`mailto:${SITE_META.email}`}
-                className="inline-flex items-center gap-2 rounded bg-emerald-400/90 px-5 py-3 font-mono text-xs font-semibold text-zinc-950 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
-              >
-                <span>Send an Email</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+            {/* Right Netlify Contact Form */}
+            <form
+              name="contact"
+              method="POST"
+              data-netlify="true"
+              onSubmit={handleSubmit}
+              className="space-y-4 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-5 lg:col-span-6"
+            >
+              <input type="hidden" name="form-name" value="contact" />
+              <p className="hidden">
+                <label>
+                  Don&apos;t fill this out: <input name="bot-field" />
+                </label>
+              </p>
 
-              <a
-                href={SITE_META.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-emerald-500/40 bg-[var(--accent-soft)] px-5 py-3 font-mono text-xs font-medium text-[var(--accent-text)] transition-colors hover:opacity-90"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>WhatsApp</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <div className="font-mono text-xs text-[var(--text-muted)]">
+                <span className="text-[var(--accent)]">$</span> send-message
+                --to amal
+              </div>
 
-              <a
-                href={SITE_META.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-inset)] px-5 py-3 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
-              </a>
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block font-mono text-[11px] text-[var(--text-muted)]"
+                >
+                  NAME
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Your name"
+                  className="mt-1.5 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-emerald-500/60 focus:outline-none"
+                />
+              </div>
 
-              <a
-                href={SITE_META.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-inset)] px-5 py-3 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
-              </a>
-            </div>
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block font-mono text-[11px] text-[var(--text-muted)]"
+                >
+                  EMAIL
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="you@company.com"
+                  className="mt-1.5 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-emerald-500/60 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono text-[11px] text-[var(--text-muted)]"
+                >
+                  MESSAGE
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={3}
+                  required
+                  placeholder="Role, project, or question..."
+                  className="mt-1.5 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-emerald-500/60 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="submit"
+                  disabled={formStatus === "submitting"}
+                  className="inline-flex items-center gap-2 rounded bg-emerald-400/90 px-4 py-2.5 font-mono text-xs font-semibold text-zinc-950 transition-all hover:bg-emerald-400 disabled:opacity-60"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  <span>
+                    {formStatus === "submitting"
+                      ? "Sending..."
+                      : "Send Message"}
+                  </span>
+                </button>
+
+                {formStatus === "sent" && (
+                  <span className="font-mono text-xs text-[var(--accent-text)]">
+                    Message sent — thanks!
+                  </span>
+                )}
+                {formStatus === "error" && (
+                  <span className="font-mono text-xs text-rose-400">
+                    Could not submit here; please email directly.
+                  </span>
+                )}
+              </div>
+            </form>
           </div>
         </div>
 
