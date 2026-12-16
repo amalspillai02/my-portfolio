@@ -34,10 +34,12 @@ export interface CaseStudyItem {
   index: string;
   tag: string;
   title: string;
-  problem: string;
+  overview: string;
+  problem?: string;
   stepsLabel: string;
   steps: string[];
-  fix?: string;
+  workflow?: string;
+  resultsLabel: string;
   results: string[];
   whyItMatters?: string;
   stack: string[];
@@ -233,65 +235,289 @@ export const OPS_LOOP: OpsStep[] = [
 export const CASE_STUDIES: CaseStudyItem[] = [
   {
     index: "01",
-    tag: "CODE QUALITY & CI/CD",
-    title: "SonarQube rollout across five projects",
+    tag: "CODE QUALITY / CI/CD",
+    title: "Introducing Automated Code Quality Gates Across Five Projects",
+    overview:
+      "Introduced a consistent static code analysis workflow combining developer-side feedback via SonarQube for IDE with automated pipeline scans, adapted to the team's testing maturity.",
     problem:
-      "Code quality checks were manual and inconsistent. The team had no automated testing, so standard quality gates that require coverage would have blocked every build.",
-    stepsLabel: "What I did",
+      "Code quality checks were largely manual and inconsistent. Projects did not yet have automated test coverage, so a default quality gate requiring coverage would have blocked builds even when code passed other checks.",
+    stepsLabel: "Engineering approach",
     steps: [
-      "Piloted on two projects, then planned a five-phase rollout across all projects.",
-      "Made SonarQube for IDE (Connected Mode) mandatory in VS Code so issues are caught before commit.",
-      "Integrated scans into Jenkins and GitHub Actions pipelines.",
-      'Built a custom "No code coverage" Quality Gate enforcing bugs, vulnerabilities, and code smells without penalizing missing tests.',
-      "Wrote a formal report to leadership documenting these decisions and Community Build limitations.",
+      "Piloted the workflow on two projects before planning a wider five-project rollout.",
+      "Configured SonarQube for IDE in Connected Mode in VS Code so developers catch issues before commit.",
+      "Integrated SonarQube analysis into Jenkins and GitHub Actions pipelines.",
+      "Created a custom quality gate enforcing bugs, vulnerabilities, and code smells without making missing test coverage an automatic blocker.",
+      "Documented the rollout approach and Community Build limitations for stakeholders.",
     ],
+    workflow:
+      "VS Code (SonarQube for IDE) → Git commit / push → Jenkins / GitHub Actions → SonarQube analysis → Custom Quality Gate",
+    resultsLabel: "Measured outcomes",
     results: [
-      "~18 bugs & smells caught pre-prod in pilot",
-      "40% onboarded in pilot (5-phase rollout)",
-      "~2 min scan time added per build",
+      "~18 bugs and code smells identified before production during pilot",
+      "2 of 5 projects (40%) in initial pilot / onboarding stage",
+      "~2 minutes of scan time added per build",
     ],
     whyItMatters:
-      "Adapted the quality gate to the team's real workflow instead of copying a default policy.",
-    stack: ["SonarQube Community Build", "Jenkins", "GitHub Actions", "VS Code"],
+      "Introduced repeatable code analysis without applying a quality policy that did not match the team's testing maturity.",
+    stack: [
+      "SonarQube Community Build",
+      "Jenkins",
+      "GitHub Actions",
+      "SonarQube for IDE",
+      "VS Code",
+    ],
   },
   {
     index: "02",
-    tag: "INCIDENT TRIAGE & NETWORKING",
-    title: "Intermittent Redis ETIMEDOUT on a VPS",
+    tag: "PRODUCTION INCIDENT / LINUX NETWORKING",
+    title: "Resolving Intermittent Redis Timeouts Caused by Hairpin NAT",
+    overview:
+      "Investigated intermittent Redis connection timeouts from application containers running on the same VPS as Redis, tracing the issue to the public IP network path rather than a Redis failure.",
     problem:
-      "Application containers intermittently failed to connect to Redis on the same host with ETIMEDOUT errors, while Redis itself remained healthy.",
-    stepsLabel: "Triage",
+      "Application containers intermittently received ETIMEDOUT errors when connecting to Redis via the VPS public address, while Redis itself remained running and reachable directly from the host.",
+    stepsLabel: "Investigation and fix",
     steps: [
-      "Confirmed Redis was up and reachable directly from the host.",
-      "Confirmed failures only occurred when containers connected via the server's public address.",
-      "Identified hairpin NAT on the hosting provider's network: traffic leaving a container to the host's own public IP was not routed back.",
+      "Verified that the Redis service was running and reachable directly from the host.",
+      "Compared connectivity from the host against application containers.",
+      "Identified that failures only occurred when containers connected to the host's own public IP.",
+      "Traced the behavior to hairpin NAT / NAT loopback handling in the hosting network.",
+      "Updated the application Redis host configuration to use the Docker bridge gateway (172.17.0.1) over the internal host path.",
     ],
-    fix: "Pointed REDIS_HOST at the Docker bridge gateway (172.17.0.1) so containers reach Redis over the internal network without leaving the host.",
+    workflow:
+      "Before: Container → VPS Public IP → Hairpin NAT → Redis (ETIMEDOUT)  |  After: Container → Docker Bridge (172.17.0.1) → Redis (Internal)",
+    resultsLabel: "Measured outcomes",
     results: [
-      "Errors dropped from ~20/day to 0",
-      "~3 hours to root cause",
-      "Internal-only traffic (faster & safer)",
+      "Redis connection errors reduced from ~20/day to 0 after the change",
+      "Root cause isolated in ~3 hours",
+      "Removed unnecessary public-network route for container-to-host Redis traffic",
     ],
-    stack: ["Docker", "Redis", "Linux Networking", "Hostinger VPS"],
+    whyItMatters:
+      "Evidence-based isolation across application, container, host, and network layers fixed the root cause without unnecessary Redis tuning.",
+    stack: ["Docker", "Redis", "Linux", "Docker Networking", "Hostinger VPS"],
   },
   {
     index: "03",
-    tag: "EDGE SECURITY & ORIGIN PROTECTION",
-    title: "Cloudflare WAF under Free-plan limits",
+    tag: "EDGE SECURITY / WAF / INFRASTRUCTURE",
+    title: "WordPress Bot Mitigation: Reducing Origin CPU Utilization from 100% to 10%",
+    overview:
+      "Implemented Cloudflare WAF rules and origin-side configuration improvements for WordPress sites experiencing automated bot traffic, blocking suspicious requests at the edge.",
     problem:
-      "Client sites faced bot traffic and probing, causing CPU spikes and process floods on the origin. The Cloudflare Free plan allows only 5 custom rules.",
-    stepsLabel: "What I did",
+      "WordPress sites received bot traffic and probing requests causing high origin CPU utilization and process pressure. The Cloudflare plan had a limited custom-rule budget requiring efficient combined conditions.",
+    stepsLabel: "Engineering approach",
     steps: [
-      "Designed rules to cover the highest-risk patterns within the 5-rule limit by combining conditions (login/xmlrpc endpoints, known bad bots, country/ASN patterns).",
-      "Paired the WAF with origin-side tuning (LiteSpeed cache, Nginx reverse proxy settings) to protect the origin if a request slips through.",
-      "Reviewed security events regularly and tuned rules to avoid blocking legitimate customers.",
+      "Reviewed traffic and security events to identify high-risk request patterns.",
+      "Designed custom WAF rules combining conditions within the available rule limit.",
+      "Targeted sensitive WordPress endpoints (login, XML-RPC), known bad bots, and country/ASN patterns where appropriate.",
+      "Applied supporting origin-side improvements with LiteSpeed caching and Nginx reverse-proxy settings.",
+      "Reviewed security events and tuned rules to avoid disrupting legitimate visitors.",
     ],
+    workflow:
+      "Internet Traffic → Cloudflare WAF Custom Rules → Legitimate Requests → Nginx / LiteSpeed Origin",
+    resultsLabel: "Reported outcomes",
     results: [
-      "~35% drop in origin CPU spikes",
-      "~1,500+ blocked requests/day",
-      "0 false positives after tuning",
+      "Origin CPU utilization reduced from ~100% to ~10% (~90% reduction)",
+      "~1,500+ blocked requests/day during review period",
+      "No observed false positives after tuning",
     ],
-    stack: ["Cloudflare WAF", "Nginx", "LiteSpeed", "SSL/TLS", "DNS"],
+    whyItMatters:
+      "Moved unwanted request filtering to the edge under strict plan limits, combining WAF design with origin-side performance tuning.",
+    stack: [
+      "Cloudflare WAF",
+      "Cloudflare Custom Rules",
+      "Nginx",
+      "LiteSpeed",
+      "SSL/TLS",
+      "DNS",
+    ],
+  },
+  {
+    index: "04",
+    tag: "DEPLOYMENT AUTOMATION / INFRASTRUCTURE",
+    title: "Automated Multi-Environment Docker Deployment with Teams Notifications",
+    overview:
+      "Designed and implemented a Bash-based deployment automation script (update-env.sh) to standardize application deployments, container replacement, and Teams notifications across projects.",
+    problem:
+      "Deployments required repeated manual steps—selecting .env configs, running Git operations, building Docker images, replacing containers, and notifying the team—increasing effort and risk of configuration mistakes.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Automated selection and application of environment-specific .env configurations.",
+      "Integrated repository and branch Git operations required by the deployment workflow.",
+      "Automated Docker image builds using each service's Dockerfile.",
+      "Scripted stopping/removing existing containers and starting replacement containers from the new image.",
+      "Added Microsoft Teams webhook notifications to report deployment activity.",
+    ],
+    workflow:
+      "Init → Env Selection → Git Operations → Docker Build → Container Replace → Microsoft Teams Notification",
+    resultsLabel: "Outcomes",
+    results: [
+      "Standardized recurring Docker deployment operations across projects",
+      "Automated image building and container replacement end-to-end",
+      "Improved team visibility via automated Teams deployment notifications",
+    ],
+    stack: [
+      "Bash",
+      "Linux",
+      "Git",
+      "Docker",
+      "Dockerfile",
+      "Microsoft Teams Webhooks",
+    ],
+  },
+  {
+    index: "05",
+    tag: "OBSERVABILITY / INFRASTRUCTURE MONITORING",
+    title: "Centralized VPS Monitoring and Automated Alert Delivery",
+    overview:
+      "Implemented a centralized Prometheus monitoring setup and connected Alertmanager to an n8n workflow to forward infrastructure alerts to Microsoft Teams.",
+    problem:
+      "Monitoring infrastructure across separate VPS instances required manual checks and lacked unified alert delivery to the team's communication channel.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Deployed Prometheus on a dedicated monitoring VPS.",
+      "Configured scrape jobs for Prometheus and monitored targets, including a development node and cAdvisor container metrics.",
+      "Configured Alertmanager to process Prometheus alert rules.",
+      "Connected Alertmanager to an n8n webhook receiver and built a workflow forwarding alerts to Microsoft Teams.",
+      "Connected monitoring services through Docker network configuration.",
+    ],
+    workflow:
+      "Monitored Hosts / Exporters → Prometheus → Alertmanager → n8n Webhook → Microsoft Teams",
+    resultsLabel: "Outcomes",
+    results: [
+      "Centralized metrics collection for configured VPS and container targets",
+      "Automated delivery of infrastructure alerts to Microsoft Teams",
+      "Reduced reliance on manually checking individual monitoring endpoints",
+    ],
+    stack: ["Prometheus", "Alertmanager", "n8n", "Docker", "Microsoft Teams"],
+  },
+  {
+    index: "06",
+    tag: "DATABASE OPERATIONS / CLOUD COST",
+    title: "MongoDB Atlas Cluster Migration and Cost Evaluation",
+    overview:
+      "Executed a migration exercise from a MongoDB Atlas M10 cluster to an M0 free-tier cluster to evaluate lower-cost hosting, covering dump/restore, auth troubleshooting, and config review.",
+    problem:
+      "The database ran on a paid Atlas tier, and the team needed to evaluate a lower-cost option against data size, tier constraints, and application compatibility.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Provisioned a destination M0 cluster and evaluated source storage against tier limits.",
+      "Exported data with mongodump and restored into the target cluster with mongorestore.",
+      "Troubleshot MongoDB authentication and verified connectivity using mongosh.",
+      "Reviewed application connection strings stored in Azure Key Vault, including retry writes and write concern options.",
+    ],
+    workflow:
+      "Source Atlas Cluster → mongodump → Backup Files → mongorestore → Destination Cluster → Connectivity Checks",
+    resultsLabel: "Outcomes",
+    results: [
+      "Validated a structured Atlas cluster-tier dump-and-restore workflow",
+      "Evaluated lower-cost database hosting against application requirements",
+      "Identified connection-string settings requiring environment review",
+    ],
+    stack: [
+      "MongoDB Atlas",
+      "mongodump",
+      "mongorestore",
+      "mongosh",
+      "Azure Key Vault",
+    ],
+  },
+  {
+    index: "07",
+    tag: "CI/CD / SOURCE-CONTROL MANAGEMENT",
+    title: "Source-Control Migration and Jenkins Pipeline Integration",
+    overview:
+      "Migrated project repositories to GitLab and updated Jenkins integration to restore and maintain repository-based build and deployment workflows.",
+    problem:
+      "A source-control platform disruption affected repository access and existing automation, requiring migration to an alternative platform without losing development workflows.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Migrated repositories into a GitLab group using Git mirror operations to transfer history and references.",
+      "Created GitLab access credentials and configured tokens in Jenkins credentials.",
+      "Updated Jenkins checkout stages and branch synchronization workflows to target GitLab.",
+      "Configured Jenkins Linux agents for pipeline execution.",
+    ],
+    workflow:
+      "Previous SCM → Git Mirror Migration → GitLab Group → Jenkins Credentials & Checkout → Build / Deploy Pipeline",
+    resultsLabel: "Outcomes",
+    results: [
+      "Established GitLab as the repository host for migrated projects",
+      "Restored Jenkins CI/CD access using managed GitLab credentials",
+      "Created a repeatable workflow for repository migration and pipeline updates",
+    ],
+    stack: ["GitHub", "GitLab", "Jenkins", "Git", "Linux"],
+  },
+  {
+    index: "08",
+    tag: "CI/CD / RELEASE ENGINEERING",
+    title: "Multi-Environment CI/CD and Release Workflow Standardization",
+    overview:
+      "Standardized release workflows across DEV, SIT, UAT, SBX, and PROD environments using Jenkins, GitLab, and environment-specific deployment configurations.",
+    problem:
+      "Applications and microservices deployed across five environments each required specific source branches, configs, and targets, demanding consistent repeatable release pipelines.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Integrated GitLab repositories with Jenkins using stored credentials and dedicated Linux Jenkins agents.",
+      "Automated repository checkout, parameterized branch selection, and UAT/PROD branch synchronization.",
+      "Developed scripts for environment-specific configuration updates.",
+      "Connected deployment workflows to Docker-based application delivery.",
+    ],
+    workflow:
+      "Source Branch → Jenkins Pipeline → Environment Selection (DEV / SIT / UAT / SBX / PROD) → Config → Docker Target",
+    resultsLabel: "Outcomes",
+    results: [
+      "Improved consistency across DEV, SIT, UAT, SBX, and PROD release workflows",
+      "Reduced repetitive repository and configuration operations",
+      "Clearer separation between development, testing, and production releases",
+    ],
+    stack: ["Jenkins", "GitLab", "Docker", "Linux", "Bash", "Node.js"],
+  },
+  {
+    index: "09",
+    tag: "CLOUD INFRASTRUCTURE / SECURITY",
+    title: "Azure API Management and Secure Configuration Management",
+    overview:
+      "Supported Azure infrastructure across production and non-production environments, spanning API Management tiers, Key Vault secret management, Blob Storage, and MongoDB Atlas.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Supported Azure API Management across environments (Consumption tier for non-prod, Basic tier for production).",
+      "Centralized application secrets and database connection strings in Azure Key Vault.",
+      "Maintained environment-specific application configuration and Azure Blob Storage integrations.",
+      "Supported application integrations with MongoDB Atlas.",
+    ],
+    workflow:
+      "Application Services → Azure API Management → Backend Services  (+ Key Vault Secrets & Blob Storage)",
+    resultsLabel: "Outcomes",
+    results: [
+      "Supported environment-specific API Management infrastructure",
+      "Centralized sensitive application configuration in Azure Key Vault",
+      "Maintained clear separation between production and non-production tiers",
+    ],
+    stack: [
+      "Azure API Management",
+      "Azure Key Vault",
+      "Azure Blob Storage",
+      "MongoDB Atlas",
+    ],
+  },
+  {
+    index: "10",
+    tag: "LINUX ADMINISTRATION / HOSTING",
+    title: "Self-Hosted Moodle LMS Infrastructure",
+    overview:
+      "Deployed a self-hosted Moodle Learning Management System on an Ubuntu VPS, configuring the application runtime, MySQL database, Nginx reverse proxy, domain, and Let's Encrypt HTTPS.",
+    stepsLabel: "Engineering approach",
+    steps: [
+      "Prepared an Ubuntu VPS and installed Moodle 5.1.1.",
+      "Set up MySQL 8.4 and configured PHP 8.3 with required extensions.",
+      "Configured Nginx to serve the LMS application and domain routing.",
+      "Worked on HTTPS certificate provisioning and investigated Let's Encrypt SSL issues.",
+    ],
+    workflow: "Browser → DNS → Nginx / HTTPS → Moodle (PHP 8.3) → MySQL 8.4",
+    resultsLabel: "Outcomes",
+    results: [
+      "Established the full application, database, and web-server stack on Ubuntu VPS",
+      "Troubleshot PHP dependency and Let's Encrypt SSL provisioning issues",
+    ],
+    stack: ["Ubuntu", "Moodle 5.1.1", "MySQL 8.4", "PHP 8.3", "Nginx", "Let's Encrypt"],
   },
 ];
 

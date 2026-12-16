@@ -1,4 +1,16 @@
-import { ArrowUpRight, GitBranch, ShieldAlert, CheckCircle2, Lightbulb } from "lucide-react";
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  GitBranch,
+  ShieldAlert,
+  CheckCircle2,
+  Lightbulb,
+  Workflow,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { CASE_STUDIES, PROJECTS, type ProjectItem } from "@/data/portfolio";
 
 function ProjectVisual({ type }: { type: ProjectItem["visualType"] }) {
@@ -127,136 +139,239 @@ function ProjectVisual({ type }: { type: ProjectItem["visualType"] }) {
 }
 
 export function ProjectsSection() {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const readerRef = useRef<HTMLElement>(null);
+  const activeCase = CASE_STUDIES[selectedIndex];
+
+  const selectCase = (idx: number) => {
+    setSelectedIndex(idx);
+    readerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const prevIndex =
+    selectedIndex === 0 ? CASE_STUDIES.length - 1 : selectedIndex - 1;
+  const nextIndex =
+    selectedIndex === CASE_STUDIES.length - 1 ? 0 : selectedIndex + 1;
+
+  const goPrev = () => selectCase(prevIndex);
+  const goNext = () => selectCase(nextIndex);
+
   return (
     <section
       id="work"
-      className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-20 md:py-24"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-20 md:py-28"
     >
       <div className="mx-auto max-w-6xl px-6">
-        {/* Production Case Studies */}
+        {/* Header */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="font-mono text-xs text-[var(--text-muted)]">
               <span className="text-[var(--text-faint)]">03 //</span>{" "}
-              <span className="text-[var(--accent)]">$</span> cat
-              ./case-studies.log
+              <span className="text-[var(--accent)]">$</span> ls
+              ./case-studies/
             </span>
             <h2 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Production case studies.
             </h2>
           </div>
           <p className="max-w-sm font-mono text-xs leading-relaxed text-[var(--text-muted)]">
-            Real infrastructure problems solved in production—anonymized to
-            protect client details.
+            Select any of the {CASE_STUDIES.length} anonymized production
+            studies on the left to inspect its approach and outcomes.
           </p>
         </div>
 
-        <div className="mt-12 space-y-6">
-          {CASE_STUDIES.map((cs) => (
-            <article
-              key={cs.index}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-colors hover:border-[var(--border-strong)] sm:p-8"
-            >
+        {/* 2-Pane Spacious Case Study Reader */}
+        <div className="mt-12 grid gap-6 lg:h-[560px] lg:grid-cols-12">
+          {/* Left Pane: Index List */}
+          <div className="grid gap-2 sm:grid-cols-2 lg:col-span-4 lg:flex lg:h-full lg:flex-col lg:overflow-y-auto lg:pr-1">
+            {CASE_STUDIES.map((cs, idx) => {
+              const isActive = idx === selectedIndex;
+              return (
+                <button
+                  key={cs.index}
+                  type="button"
+                  onClick={() => selectCase(idx)}
+                  className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-left transition-all ${
+                    isActive
+                      ? "border-emerald-500/50 bg-[var(--accent-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 shrink-0 font-mono text-xs font-semibold ${
+                      isActive
+                        ? "text-[var(--accent-text)]"
+                        : "text-[var(--text-faint)]"
+                    }`}
+                  >
+                    {cs.index}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
+                      {cs.title}
+                    </div>
+                    <div className="mt-0.5 truncate font-mono text-[10px] text-[var(--text-faint)]">
+                      {cs.tag}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Pane: Full Detail Reader */}
+          <article
+            ref={readerRef}
+            className="flex flex-col justify-between rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] p-6 sm:p-8 lg:col-span-8 lg:h-full lg:overflow-y-auto"
+          >
+            <div className="space-y-6">
+              {/* Top Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                 <span className="font-mono text-xs text-[var(--accent)]">
-                  CASE {cs.index} · {cs.tag}
+                  CASE {activeCase.index} / {CASE_STUDIES.length} ·{" "}
+                  {activeCase.tag}
                 </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {cs.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={goPrev}
+                    aria-label="Previous case study"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    aria-label="Next case study"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Title + Overview */}
+              <div>
+                <h3 className="font-mono text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">
+                  {activeCase.title}
+                </h3>
+                <p className="mt-3 font-mono text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                  {activeCase.overview}
+                </p>
+              </div>
+
+              {/* Architecture / Workflow */}
+              {activeCase.workflow && (
+                <div className="flex items-start gap-2.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                  <Workflow className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                  <span>{activeCase.workflow}</span>
+                </div>
+              )}
+
+              {/* Problem */}
+              {activeCase.problem && (
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                    <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>PROBLEM</span>
+                  </div>
+                  <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+                    {activeCase.problem}
+                  </p>
+                </div>
+              )}
+
+              {/* Engineering approach */}
+              <div>
+                <div className="font-mono text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+                  {activeCase.stepsLabel}
+                </div>
+                <ul className="mt-3 space-y-2.5">
+                  {activeCase.steps.map((step) => (
+                    <li
+                      key={step}
+                      className="flex items-start gap-2.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
                     >
-                      {tech}
-                    </span>
+                      <span className="mt-0.5 text-[var(--accent)]">&gt;</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Outcomes */}
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase text-[var(--accent-text)]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{activeCase.resultsLabel}</span>
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {activeCase.results.map((metric) => (
+                    <div
+                      key={metric}
+                      className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+                    >
+                      {metric}
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <h3 className="mt-5 font-mono text-xl font-semibold text-[var(--text-primary)]">
-                {cs.title}
-              </h3>
-
-              <div className="mt-5 grid gap-6 lg:grid-cols-12">
-                {/* Problem + Steps */}
-                <div className="space-y-4 lg:col-span-7">
-                  <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
-                    <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                      <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>PROBLEM</span>
-                    </div>
-                    <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
-                      {cs.problem}
-                    </p>
+              {/* Why it matters */}
+              {activeCase.whyItMatters && (
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <Lightbulb className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>WHY IT MATTERS</span>
                   </div>
-
-                  <div>
-                    <div className="font-mono text-[11px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
-                      {cs.stepsLabel}
-                    </div>
-                    <ul className="mt-2.5 space-y-2">
-                      {cs.steps.map((step) => (
-                        <li
-                          key={step}
-                          className="flex items-start gap-2.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
-                        >
-                          <span className="mt-0.5 text-[var(--accent)]">
-                            &gt;
-                          </span>
-                          <span>{step}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {cs.fix && (
-                    <div className="rounded border border-emerald-500/25 bg-[var(--accent-soft)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
-                      <span className="font-semibold text-[var(--accent-text)]">
-                        FIX:{" "}
-                      </span>
-                      {cs.fix}
-                    </div>
-                  )}
+                  <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+                    {activeCase.whyItMatters}
+                  </p>
                 </div>
+              )}
+            </div>
 
-                {/* Results + Why it matters */}
-                <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                  <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
-                    <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--accent-text)]">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>RESULT (APPROX.)</span>
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {cs.results.map((metric) => (
-                        <div
-                          key={metric}
-                          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
-                        >
-                          {metric}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {cs.whyItMatters && (
-                    <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
-                      <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
-                        <Lightbulb className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>WHY IT MATTERS</span>
-                      </div>
-                      <p className="mt-2 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
-                        {cs.whyItMatters}
-                      </p>
-                    </div>
-                  )}
-                </div>
+            {/* Footer Stack + Prev / Next Navigation */}
+            <div className="mt-6 space-y-5 border-t border-[var(--border-subtle)] pt-5">
+              <div className="flex flex-wrap gap-1.5">
+                {activeCase.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
               </div>
-            </article>
-          ))}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  className="inline-flex items-center gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Prev ({CASE_STUDIES[prevIndex].index})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="inline-flex items-center gap-2 rounded border border-emerald-500/45 bg-[var(--accent-soft)] px-4 py-2 font-mono text-xs font-medium text-[var(--accent-text)] transition-all hover:opacity-90"
+                >
+                  <span>
+                    Next Case Study ({CASE_STUDIES[nextIndex].index})
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </article>
         </div>
 
         {/* Lab & Open-Source Repositories */}
-        <div className="mt-16 border-t border-[var(--border-subtle)] pt-12">
+        <div className="mt-20 border-t border-[var(--border-subtle)] pt-14">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
               <span className="font-mono text-xs text-[var(--text-muted)]">
