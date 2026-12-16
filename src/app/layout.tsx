@@ -23,6 +23,7 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://amal.devhostspace.in"),
   title: "Amal S Pillai — Junior Cloud Engineer",
   description:
     "Junior Cloud Engineer focused on reliable CI/CD pipelines, containerized infrastructure, WAF/edge security, and observable cloud operations.",
