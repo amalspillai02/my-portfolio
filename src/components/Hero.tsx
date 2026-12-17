@@ -46,7 +46,7 @@ export function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-12 lg:gap-10">
         {/* Left Terminal Copy */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="inline-flex items-center gap-2.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
             <span className="relative flex h-2 w-2">
               <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400/50" />
@@ -85,7 +85,7 @@ export function Hero() {
               href="#work"
               className="inline-flex items-center gap-2 rounded bg-emerald-400/90 px-5 py-3 font-mono text-xs font-semibold text-zinc-950 transition-all hover:-translate-y-0.5 hover:bg-emerald-400"
             >
-              <span>./case-studies</span>
+              <span>cd ~/case-studies</span>
               <ArrowDown className="h-4 w-4" />
             </a>
             <a
@@ -110,15 +110,15 @@ export function Hero() {
         </div>
 
         {/* Right: Animated Cloud Topology + Live Terminal */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-xl shadow-black/15">
             {/* Terminal Window Header */}
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/40" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/15" />
-                <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-chrome)] px-4 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-500/40" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-500/25" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-500/15" />
+                <span className="ml-2 truncate font-mono text-[11px] text-[var(--text-muted)]">
                   tty01 — delivery-pipeline.yml
                 </span>
               </div>
@@ -126,7 +126,7 @@ export function Hero() {
               <button
                 type="button"
                 onClick={() => setAutoPlay((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)]"
               >
                 {autoPlay ? (
                   <>
@@ -164,7 +164,7 @@ export function Hero() {
               </div>
 
               {/* 4 Interactive Nodes */}
-              <div className="relative z-10 grid grid-cols-4 gap-2">
+              <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2">
                 {PIPELINE_STAGES.map((stage, idx) => {
                   const Icon = STAGE_ICONS[idx];
                   const isActive = idx === activeIndex;

@@ -17,22 +17,24 @@ import { CASE_STUDIES, OTHER_WORK, PROJECTS, type ProjectItem } from "@/data/por
 function ProjectVisual({ type }: { type: ProjectItem["visualType"] }) {
   if (type === "pipeline") {
     return (
-      <div className="relative flex h-40 items-center justify-center overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
+      <div className="relative flex h-40 w-full max-w-full items-center justify-center overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 sm:p-4">
         <div className="bg-terminal-grid animate-grid-drift absolute inset-0 opacity-80" />
-        <div className="relative flex w-full max-w-sm items-center justify-between gap-1.5">
-          <div className="pointer-events-none absolute top-1/2 right-4 left-4 h-px -translate-y-1/2 bg-emerald-500/25" />
-          <div className="pointer-events-none absolute top-1/2 right-4 left-4 h-1.5 -translate-y-1/2 overflow-hidden">
-            <span className="animate-packet absolute top-0 h-1.5 w-10 rounded-full bg-[var(--accent)] blur-[1px]" />
-          </div>
-          {["GIT", "JENKINS", "DOCKER", "EKS"].map((node, idx) => (
-            <div
-              key={node}
-              style={{ animationDelay: `${idx * 0.4}s` }}
-              className="animate-float-node relative z-10 rounded border border-emerald-500/35 bg-[var(--bg-card)] px-2.5 py-2 font-mono text-[11px] font-medium text-[var(--accent-text)]"
-            >
-              {node}
+        <div className="relative w-full max-w-full overflow-x-auto">
+          <div className="relative mx-auto flex w-full min-w-0 max-w-sm items-center justify-between gap-1 sm:gap-1.5">
+            <div className="pointer-events-none absolute top-1/2 right-4 left-4 h-px -translate-y-1/2 bg-emerald-500/25" />
+            <div className="pointer-events-none absolute top-1/2 right-4 left-4 h-1.5 -translate-y-1/2 overflow-hidden">
+              <span className="animate-packet absolute top-0 h-1.5 w-10 rounded-full bg-[var(--accent)] blur-[1px]" />
             </div>
-          ))}
+            {["GIT", "JENKINS", "DOCKER", "EKS"].map((node, idx) => (
+              <div
+                key={node}
+                style={{ animationDelay: `${idx * 0.4}s` }}
+                className="animate-float-node relative z-10 shrink-0 rounded border border-emerald-500/35 bg-[var(--bg-card)] px-2 py-1.5 font-mono text-[10px] font-medium text-[var(--accent-text)] sm:px-2.5 sm:py-2 sm:text-[11px]"
+              >
+                {node}
+              </div>
+            ))}
+          </div>
         </div>
         <span className="absolute bottom-2.5 left-3.5 font-mono text-[10px] tracking-wider text-[var(--text-faint)]">
           BUILD → TEST → DEPLOY → OBSERVE
@@ -43,36 +45,40 @@ function ProjectVisual({ type }: { type: ProjectItem["visualType"] }) {
 
   if (type === "terraform") {
     return (
-      <div className="relative flex h-40 items-center justify-center overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4">
-        <div className="relative flex items-center gap-3">
+      <div className="relative flex h-40 w-full max-w-full flex-col justify-between overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 sm:p-4">
+        <div className="flex justify-end">
+          <span className="animate-orbit-slow flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] font-mono text-[9px] text-[var(--text-muted)]">
+            IaC
+          </span>
+        </div>
+        <div className="relative flex items-center justify-center gap-2 pb-2 sm:gap-3">
           {[
             { name: "VPC", sub: "network" },
             { name: "EKS", sub: "compute", active: true },
             { name: "APP", sub: "workloads" },
           ].map((block, i) => (
-            <div key={block.name} className="flex items-center gap-3">
+            <div key={block.name} className="flex min-w-0 items-center gap-2 sm:gap-3">
               <div
                 style={{ animationDelay: `${i * 0.5}s` }}
-                className={`animate-float-node rounded border px-4 py-3 text-center font-mono ${
+                className={`animate-float-node rounded border px-3 py-2 text-center font-mono sm:px-4 sm:py-2.5 ${
                   block.active
                     ? "border-emerald-500/45 bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]"
                 }`}
               >
-                <div className="text-xs font-semibold">{block.name}</div>
-                <div className="mt-1 text-[10px] text-[var(--text-faint)]">
+                <div className="text-[11px] font-semibold sm:text-xs">
+                  {block.name}
+                </div>
+                <div className="mt-0.5 text-[9px] text-[var(--text-faint)] sm:text-[10px]">
                   {block.sub}
                 </div>
               </div>
               {i < 2 && (
-                <div className="h-px w-5 bg-[var(--border-strong)]" />
+                <div className="h-px w-3 shrink-0 bg-[var(--border-strong)] sm:w-5" />
               )}
             </div>
           ))}
         </div>
-        <span className="animate-orbit-slow absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] font-mono text-[10px] text-[var(--text-muted)]">
-          IaC
-        </span>
       </div>
     );
   }
@@ -464,21 +470,21 @@ export function ProjectsSection() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid min-w-0 gap-6 md:grid-cols-2">
             {PROJECTS.map((project) => (
               <a
                 key={project.title}
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] sm:p-6"
+                className="group flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] sm:p-6"
               >
-                <div>
-                  <div className="mb-4 flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-[var(--text-muted)]">
+                <div className="min-w-0">
+                  <div className="mb-4 flex min-w-0 items-center justify-between gap-2 font-mono text-[11px]">
+                    <span className="min-w-0 truncate text-[var(--text-muted)]">
                       {project.index} / {project.category}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--text-faint)] transition-colors group-hover:text-[var(--text-primary)]">
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[var(--text-faint)] transition-colors group-hover:text-[var(--text-primary)]">
                       <GitBranch className="h-3 w-3" />
                       <span>open repo</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />

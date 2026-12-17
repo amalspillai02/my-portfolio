@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const TABS = [
   { id: "home", label: "0:home" },
@@ -13,6 +13,8 @@ const TABS = [
 
 export function TmuxStatusBar() {
   const [activeId, setActiveId] = useState("home");
+  const tabListRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
     let rafId = 0;
@@ -59,23 +61,39 @@ export function TmuxStatusBar() {
     };
   }, []);
 
+  useEffect(() => {
+    const container = tabListRef.current;
+    const tabEl = tabRefs.current[activeId];
+    if (!container || !tabEl) return;
+
+    const targetLeft =
+      tabEl.offsetLeft - container.clientWidth / 2 + tabEl.offsetWidth / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }, [activeId]);
+
   return (
     <nav
       aria-label="Terminal window tabs"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-tmux)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 overflow-x-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-tmux)] backdrop-blur-md"
     >
-      <div className="mx-auto flex h-8 max-w-6xl items-center justify-between px-4 font-mono text-[11px]">
-        <div className="flex items-center gap-3 overflow-x-auto">
+      <div className="mx-auto flex h-8 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 sm:pr-44 font-mono text-[11px]">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <span className="shrink-0 rounded-sm bg-emerald-400/85 px-1.5 py-0.5 text-[10px] font-bold text-zinc-950">
-            [0] amal@cloud
+            [0] amal
           </span>
 
-          <div className="flex items-center gap-1">
+          <div
+            ref={tabListRef}
+            className="no-scrollbar relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto whitespace-nowrap"
+          >
             {TABS.map((tab) => {
               const isActive = tab.id === activeId;
               return (
                 <a
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
                   href={`#${tab.id}`}
                   onClick={() => setActiveId(tab.id)}
                   className={`shrink-0 rounded-sm px-2 py-0.5 transition-colors ${
@@ -92,7 +110,7 @@ export function TmuxStatusBar() {
           </div>
         </div>
 
-        <div className="hidden items-center gap-3 text-[10px] text-[var(--text-faint)] sm:flex">
+        <div className="hidden shrink-0 items-center gap-3 text-[10px] text-[var(--text-faint)] sm:flex">
           <span>zsh</span>
           <span className="opacity-40">|</span>
           <span className="inline-flex items-center gap-1.5 text-[var(--accent-text)]">

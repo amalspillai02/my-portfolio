@@ -84,24 +84,31 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <a href="#home" className="group flex items-center gap-3 text-sm">
-            <span className="hidden items-center gap-1.5 sm:flex">
+        <div className="mx-auto flex h-14 max-w-6xl flex-nowrap items-center justify-between gap-3 px-4 sm:px-6">
+          <a
+            href="#home"
+            className="group flex min-w-0 flex-1 items-center gap-2.5 text-sm md:flex-initial"
+          >
+            <span className="hidden shrink-0 items-center gap-1.5 sm:flex">
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/40" />
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/25" />
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-500/15" />
             </span>
-            <span className="inline-flex h-7 items-center gap-0.5 rounded border border-emerald-500/30 bg-[var(--bg-card-2)] px-2 font-mono text-xs text-[var(--text-primary)] transition-colors group-hover:border-emerald-500/60">
+            <span className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded border border-emerald-500/30 bg-[var(--bg-card-2)] px-2 font-mono text-xs text-[var(--text-primary)] transition-colors group-hover:border-emerald-500/60">
               <span className="text-[var(--accent)]">&gt;</span>
               <span>a.</span>
               <span className="animate-cursor text-[var(--accent)]">_</span>
             </span>
-            <span className="font-mono text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
-              {SITE_META.handle}:~ — zsh
+            <span className="min-w-0 truncate font-mono text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-primary)]">
+              {SITE_META.handle}:~
+              <span className="hidden sm:inline"> — zsh</span>
             </span>
           </a>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav
+            className="hidden shrink-0 items-center gap-1 md:flex"
+            aria-label="Primary"
+          >
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
@@ -113,7 +120,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
@@ -143,7 +150,7 @@ export function Navbar() {
 
             <a
               href="#contact"
-              className="inline-flex items-center gap-1.5 rounded border border-emerald-500/45 bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--accent-text)] transition-all hover:opacity-90"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-emerald-500/45 bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--accent-text)] transition-all hover:opacity-90"
             >
               <span>ssh connect</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -207,12 +214,12 @@ export function Navbar() {
             </div>
             <div className="p-2">
               {[
-                { label: "00 · cd ~/start", href: "#home" },
-                { label: "01 · whoami --profile", href: "#about" },
-                { label: "02 · kubectl get experience", href: "#experience" },
-                { label: "03 · ls ./projects", href: "#work" },
-                { label: "04 · which devops-tools", href: "#toolkit" },
-                { label: "05 · git push contact", href: "#contact" },
+                { label: "00 · cd ~", href: "#home" },
+                { label: "01 · cd ~/about && whoami --profile", href: "#about" },
+                { label: "02 · cd ~/experience && kubectl get experience", href: "#experience" },
+                { label: "03 · cd ~/work && ls ./case-studies/", href: "#work" },
+                { label: "04 · cd ~/toolkit && which devops-tools", href: "#toolkit" },
+                { label: "05 · cd ~/contact && git push contact", href: "#contact" },
               ].map((item) => (
                 <button
                   key={item.href}
